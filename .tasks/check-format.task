@@ -1,0 +1,5 @@
+description: Verify Rally formatting without changing submodule or managed files.
+steps:
+  - exec:
+      executable: dotnet
+      arguments: [format, {setting: solution}, --verify-no-changes, --verbosity, detailed, --exclude, external/]

@@ -1,0 +1,6 @@
+version: 1
+name: "Rally"
+description: Local Hub, Client and ownership tools
+settings:
+  solution: Rally.slnx
+  project: src/Rally/Rally.csproj

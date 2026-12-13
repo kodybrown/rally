@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Rally/Rally.csproj" />
+  <Project Path="tests/Rally.Tests/Rally.Tests.csproj" />
+</Solution>

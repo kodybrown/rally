@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>rally</AssemblyName>
+    <RootNamespace>Rally</RootNamespace>
+    <Version>0.1.0</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rally.Tests" />
+    <ProjectReference Include="../../external/PowerCode/src/PowerCode.Settings/PowerCode.Settings.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+  </ItemGroup>
+
+  <!-- Deliver just this publish's evaluated files, preserving unrelated artifacts. -->
+  <Target Name="DeliverRally" AfterTargets="Publish" Condition="'$(RuntimeIdentifier)' != ''">
+    <PropertyGroup>
+      <PlatformName>$(RuntimeIdentifier.Replace('win-', 'windows-').Replace('osx-', 'macos-'))</PlatformName>
+      <DeliveryDir>$(MSBuildProjectDirectory)/../../artifacts/releases/$(PlatformName)/</DeliveryDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <Distribution Include="@(ResolvedFileToPublish)" Condition="'%(Extension)' != '.pdb'" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Distribution->'$(PublishDir)%(RelativePath)')"
+          DestinationFiles="@(Distribution->'$(DeliveryDir)%(RelativePath)')" />
+    <Message Importance="high" Text="Delivered Rally to $(DeliveryDir)" />
+  </Target>
+</Project>

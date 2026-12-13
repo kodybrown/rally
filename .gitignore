@@ -53,3 +53,51 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# .NET, IDEs and local delivery
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+artifacts/
+worktrees/
+
+# Private operational material never belongs in source.
+settings/
+hub/
+state/
+prompts/
+reports/
+benchmarks/
+logs/
+secrets/
+device.id
+.stfolder/
+.stignore
+*.tmp
+*.tmp.previous
+*.bak
+*.private.*
+*.secrets.*
+*.secret
+*.local.*
+rally.*.yaml
+rally.yaml
+hub.yaml
+*.db*
+*.sqlite*
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+*.cer
+*.token
+.env*
+*.log
+*.sync-conflict-*
+*.png
+*.jpg
+*.webp

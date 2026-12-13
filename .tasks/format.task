@@ -1,0 +1,5 @@
+description: Format only Rally source and tests.
+steps:
+  - exec:
+      executable: dotnet
+      arguments: [format, {setting: solution}, --exclude, external/]

@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <_ParentTargets>$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))</_ParentTargets>
+  </PropertyGroup>
+  <Import Project="$(_ParentTargets)" Condition="'$(_ParentTargets)' != ''" />
+
+  <!-- Remap compiler paths in PE debug records across Rally and its project references.
+       This does not change where MSBuild writes build or publish output. -->
+  <PropertyGroup>
+    <PathMap>$([MSBuild]::NormalizeDirectory('$(BaseIntermediateOutputPath)'))=/_build/,$(MSBuildThisFileDirectory)=/src/,$(PathMap)</PathMap>
+  </PropertyGroup>
+</Project>

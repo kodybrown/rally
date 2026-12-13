@@ -1,0 +1,9 @@
+description: Run a delivered Rally mode without rebuilding running binaries.
+options:
+  - {name: mode, choices: [help, hub, client, status, ownership], default: status}
+  - {name: directory, type: path, default: artifacts/releases/windows-x64, description: Delivery directory for this platform.}
+steps:
+  - exec:
+      executable: dotnet
+      cwd: {parameter: directory}
+      arguments: [rally.dll, {parameter: mode}]

@@ -1,0 +1,4 @@
+description: Publish Rally and deliver its framework-dependent runtime for this host.
+requires: [{kind: task, value: _/dotnet/publish}]
+steps:
+  - run: _/dotnet/publish
