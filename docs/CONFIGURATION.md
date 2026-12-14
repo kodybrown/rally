@@ -11,6 +11,20 @@ Client currently read the following UTF-8 files under `~/Rally/settings/`.
 | `hosts/rally.<hostname>.yaml` | Host permissions and inventory |
 | `projects/<id>.yaml` | Devices eligible to claim one project |
 
+The filenames above show the default. Each file can independently use
+`.yaml`, `.yml`, `.json` or `.xml`. Use lowercase extensions and keep only
+one file per stem. Multiple matches stop loading that document to avoid
+guessing which permissions apply. A malformed document never falls back
+to another format. The wire protocol remains JSON and `--yaml` selects
+CLI output independently of settings.
+
+For a new profile use `rally init --hub` or add `--format yaml`,
+`--format yml`, `--format json` or `--format xml`. For an existing profile,
+stop both processes, convert the contents and extension together, and
+retain the same device ID. Do not run initialization again. You can drop
+the generated inventory section during conversion. The Client recreates
+it in the selected format on startup.
+
 Only the settings tree needs to exist for this milestone. The files may be
 replicated with Syncthing. Rally does not configure or monitor it yet. Restrict
 access to trusted peers. A writer can change settings, including eligibility.
@@ -36,7 +50,7 @@ deviceId: 08bd51b7-f302-408c-a644-e656468a478a
 port: 47831
 ```
 
-PowerCode selects the lowercase, sanitized hostname in the filename. The name
+Weekend.PowerCode selects the lowercase, sanitized hostname in the filename. The name
 inside the file is a display label. After a machine rename, move its settings
 to the new host filename, keeping its local identity. Restart the Hub and
 Client after editing their settings. A malformed file stops startup. Running
@@ -60,9 +74,42 @@ auto-generated:
     memoryMiB: 16384
 ```
 
+For example, the Hub can read `hub.json` while the Client uses
+`hosts/rally.dev01.xml` and a project uses `projects/orchard.yml`.
+
+```json
+{
+  "deviceId": "08bd51b7-f302-408c-a644-e656468a478a",
+  "port": 47831
+}
+```
+
+```xml
+<Settings>
+  <name>DEV01</name>
+  <hub><enabled>true</enabled></hub>
+  <client><enabled>true</enabled><acceptJobs>false</acceptJobs></client>
+</Settings>
+```
+
+Keep field names and casing as shown. XML uses a `Settings` root, child
+elements for properties and `item` for each array entry. For example,
+an XML project's allowlist looks like this.
+
+```xml
+<Settings>
+  <eligibleDevices>
+    <item>08bd51b7-f302-408c-a644-e656468a478a</item>
+  </eligibleDevices>
+</Settings>
+```
+
 The Client refreshes inventory at startup. Keep custom fields and comments
-above the two marker lines. Rally retains those bytes, adds a missing newline
-and regenerates only the marked tail. Unchanged content skips replacement.
+above the two marker lines in YAML. Rally retains those bytes, adds a missing
+newline and regenerates only the marked tail. JSON and XML reserve the
+top-level `auto-generated` object or element. Rally updates it in place and
+preserves surrounding text, including comments and unknown keys. Do not add
+manual fields inside that section. Unchanged content skips replacement.
 A local lease serializes cooperating writers. Rally checks for concurrent edits
 and retains a displaced edit in a sibling `.tmp.previous` file if the final
 replacement races an external writer. Reconcile conflicts before retrying.

@@ -1,8 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using PowerCode.Settings;
-using PowerCode.Settings.Codecs;
+using Weekend.PowerCode.Settings;
 
 namespace Rally;
 
@@ -20,16 +19,18 @@ internal sealed record Layout( string Shared, string Local ) {
   }
 
   public string Settings => Path.Combine(Shared, "settings");
-  public string Hub => Path.Combine(Settings, "hub.yaml");
-  public string Host => SettingsLoader.GetHostFilePath(Path.Combine(Settings, "hosts", "rally.yaml"));
+  public string Hub => SettingsLoader.Resolve(Path.Combine(Settings, "hub.yaml"));
+  public string Host => SettingsLoader.Resolve(SettingsLoader.GetHostFilePath(Path.Combine(Settings, "hosts", "rally.yaml")));
   public string Projects => Path.Combine(Settings, "projects");
   public string Database => Path.Combine(Local, "hub.sqlite");
   public string Identity => Path.Combine(Local, "device.id");
   public string ServerKey => Path.Combine(Local, "hub.pfx");
   public string ClientKey => Path.Combine(Local, "client.pfx");
 
-  public async Task InitializeAsync( CancellationToken cancellation ) {
-    await using var lease = await SettingsFileLease.AcquireAsync(Hub, cancellation);
+  public async Task InitializeAsync( CancellationToken cancellation, string format = "yaml" ) {
+    if (format is not ("yaml" or "yml" or "json" or "xml"))
+      throw new InvalidDataException("Use yaml, yml, json or xml for --format.");
+    await using var lease = await SettingsFileLease.AcquireAsync(Identity, cancellation);
     if (new[] { Hub, Host, Identity, ServerKey, ClientKey, Database }.Any(File.Exists))
       throw new InvalidOperationException("Existing Rally state found. Refusing to replace settings, identity or ownership.");
 
@@ -38,23 +39,26 @@ internal sealed record Layout( string Shared, string Local ) {
     else
       Directory.CreateDirectory(Local, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
 
-    Directory.CreateDirectory(Path.GetDirectoryName(Host)!);
+    var hostFile = Path.ChangeExtension(Host, format);
+    var hubFile = Path.ChangeExtension(Hub, format);
+    Directory.CreateDirectory(Path.GetDirectoryName(hostFile)!);
     Directory.CreateDirectory(Projects);
     var device = Guid.NewGuid();
     Create(Identity, System.Text.Encoding.UTF8.GetBytes($"{device:D}\n"));
     Create(ServerKey, Certificates.Generate(true));
     Create(ClientKey, Certificates.Generate(false));
     new Ledger(Database).Initialize(device);
-    Create(Host, System.Text.Encoding.UTF8.GetBytes($"""
-      name: "{SettingsLoader.GetHostName()}"
-      hub:
-        enabled: true
-      client:
-        enabled: true
-        acceptJobs: false
+    CreateSettings(hostFile, new {
+      name = SettingsLoader.GetHostName(),
+      hub = new { enabled = true },
+      client = new { enabled = true, acceptJobs = false }
+    });
+    CreateSettings(hubFile, new { deviceId = device.ToString("D"), port = 47831 });
+  }
 
-      """));
-    Create(Hub, System.Text.Encoding.UTF8.GetBytes($"deviceId: {device:D}\nport: 47831\n"));
+  private static void CreateSettings( string path, object settings ) {
+    string text = SettingsLoader.Serialize(settings, path).TrimEnd('\n') + "\n";
+    Create(path, System.Text.Encoding.UTF8.GetBytes(text));
   }
 
   private static void Create( string path, byte[] bytes ) {
@@ -73,12 +77,13 @@ internal sealed record Layout( string Shared, string Local ) {
     if (!File.Exists(Identity))
       throw new InvalidOperationException("No local identity. Run rally init --hub on the designated Hub.");
     var device = Guid.ParseExact(File.ReadAllText(Identity).Trim(), "D");
-    var hub = new YamlCodec().ParseDocument(File.ReadAllText(Hub));
-    if (device == Guid.Empty || !Guid.TryParseExact((string?)hub["deviceId"], "D", out var configured) || configured != device)
+    var hub = SettingsLoader.Load(Hub);
+    if (device == Guid.Empty || !Guid.TryParseExact(hub["deviceId"]?.ToString(), "D", out var configured) || configured != device)
       throw new InvalidDataException("Hub deviceId does not match the local identity.");
-    if (!int.TryParse((string?)hub["port"], out var port) || port is < 1024 or > 65535)
+    if (!int.TryParse(hub["port"]?.ToString(), out var port) || port is < 1024 or > 65535)
       throw new InvalidDataException("Expected a Hub port from 1024 through 65535.");
-    var settings = HostDocument.Parse(File.ReadAllText(Host));
+    var host = Host;
+    var settings = HostDocument.Parse(File.ReadAllText(host), host);
     return new(this, device, port, settings);
   }
 }

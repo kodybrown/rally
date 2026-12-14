@@ -4,22 +4,23 @@
 
 A single .NET 10 executable runs as a foreground Hub, Client or inspection
 command. Only the Hub opens the live SQLite ledger after provisioning. A
-Client discovers its own inventory, updates host YAML and maintains one
+Client discovers its own inventory, updates host settings and maintains one
 connection. Status and ownership commands use separate short connections.
 Closing them leaves the Client session alone.
 
 | Information | Authority |
 | --- | --- |
-| Host and project policy | Private YAML |
-| Discovered hardware | Generated host YAML tail |
+| Host and project policy | Private YAML, JSON or XML |
+| Discovered hardware | Generated section in the host file |
 | Device identity and TLS keys | Machine-local files |
 | Registrations, claims, events | Hub SQLite transactions |
 | Connection and heartbeat | Hub memory |
 | Permanent reports (planned) | Markdown |
 
-PowerCode.Settings supplies hostname selection, YAML parsing and cross-process
-file leases. Rally owns the schema and marker boundaries. YamlDotNet renders
-the inventory and CLI views. Microsoft.Data.Sqlite stores the ledger. Kestrel,
+Weekend.PowerCode.Settings supplies hostname selection, file discovery,
+codecs and local file leases. Rally owns the schema and preserves source text
+outside the generated section. CLI YAML views use YamlDotNet independently
+of the settings format. Microsoft.Data.Sqlite stores the ledger. Kestrel,
 WebSockets, cryptography and JSON come from the .NET shared frameworks.
 
 ### Local protocol v1

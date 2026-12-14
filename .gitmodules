@@ -1,3 +1,3 @@
-[submodule "external/PowerCode"]
-	path = external/PowerCode
-	url = ../PowerCode.git
+[submodule "external/Weekend.PowerCode"]
+	path = external/Weekend.PowerCode
+	url = ../Weekend.PowerCode.git

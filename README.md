@@ -7,9 +7,9 @@ across disconnects and restarts. No AI provider or GPU is required.
 
 ### Build
 
-Use the .NET 10 SDK with the ASP.NET Core runtime, Git and DoTask. Source builds
-currently require access to the **private PowerCode submodule**. The relative
-URL assumes a sibling repository. The shared .NET development environment
+Use the .NET 10 SDK with the ASP.NET Core runtime, Git and DoTask. Rally pins
+the standalone `Weekend.PowerCode` repository under `external/Weekend.PowerCode`.
+The relative submodule URL assumes a sibling repository. The shared .NET development environment
 keeps intermediate and publish output outside the checkout under `/tmp/_code`.
 Configure that user-level MSBuild policy before building in a synchronized tree.
 
@@ -38,6 +38,11 @@ Run the delivered executable from its directory. On Windows use `.\rally.exe`
 in place of `./rally`. Run initialization **once**, only on the designated Hub.
 It creates private credentials, a database and shared settings. It refuses to
 replace existing state.
+
+New profiles use YAML by default. Use `./rally init --hub --format json` or
+`./rally init --hub --format xml` to select another initial format. Existing
+files are discovered independently by extension. See the
+[settings examples](docs/CONFIGURATION.md) before editing them.
 
 ```sh
 ./rally init --hub

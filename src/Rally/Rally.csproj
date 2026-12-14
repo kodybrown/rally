@@ -14,7 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Rally.Tests" />
-    <ProjectReference Include="../../external/PowerCode/src/PowerCode.Settings/PowerCode.Settings.csproj" />
+    <ProjectReference Include="../../external/Weekend.PowerCode/src/Weekend.PowerCode.Settings/Weekend.PowerCode.Settings.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>

@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
-using PowerCode.Settings.Codecs;
+using System.Text.Json.Nodes;
+using Weekend.PowerCode.Settings;
 
 namespace Rally;
 
@@ -70,12 +71,12 @@ internal sealed class Ledger( string path ) {
   }
 
   public static bool Eligible( Layout paths, string project, Guid device ) {
-    var file = Path.Combine(paths.Projects, Normalize(project) + ".yaml");
+    var file = SettingsLoader.Resolve(Path.Combine(paths.Projects, Normalize(project) + ".yaml"));
     if (!File.Exists(file))
       return false;
-    var fields = new YamlCodec().ParseDocument(File.ReadAllText(file));
-    return fields["eligibleDevices"] is Newtonsoft.Json.Linq.JArray devices &&
-      devices.Any(value => Guid.TryParseExact((string?)value, "D", out var id) && id == device);
+    var fields = SettingsLoader.Load(file);
+    return fields["eligibleDevices"] is JsonArray devices &&
+      devices.Any(value => Guid.TryParseExact(value?.ToString(), "D", out var id) && id == device);
   }
 
   public bool Claim( string project, Guid device ) {

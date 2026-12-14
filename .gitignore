@@ -84,8 +84,17 @@ device.id
 *.secret
 *.local.*
 rally.*.yaml
+rally.*.yml
+rally.*.json
+rally.*.xml
 rally.yaml
+rally.yml
+rally.json
+rally.xml
 hub.yaml
+hub.yml
+hub.json
+hub.xml
 *.db*
 *.sqlite*
 *.pfx

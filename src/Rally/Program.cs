@@ -3,7 +3,7 @@ using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
 const string usage = """
-  rally init --hub          Provision this computer once
+  rally init --hub [--format yaml|yml|json|xml]  Provision this computer once
   rally hub                 Start the local Hub
   rally client              Discover inventory and connect
   rally status [--yaml]     Inspect the Hub and live Client
@@ -21,8 +21,8 @@ try {
     case [] or ["--help"] or ["help"]:
       Console.WriteLine(usage);
       return 0;
-    case ["init", "--hub"]:
-      await paths.InitializeAsync(stop.Token);
+    case ["init", "--hub"] or ["init", "--hub", "--format", _]:
+      await paths.InitializeAsync(stop.Token, args.Length == 4 ? args[3] : "yaml");
       Console.WriteLine($"Initialized local Hub and Client. Settings in {paths.Settings}");
       return 0;
     case ["hub"]:

@@ -9,7 +9,7 @@ dashboard, MCP server or benchmark runner ships in this foundation.
 
 ### 2. Bounded local assignment
 
-1. Recheck PowerCode AI support for direct LM Studio discovery and tool
+1. Check available libraries for direct LM Studio discovery and tool
    calling before writing an adapter. Verify the available model and its
    advertised capabilities on the target machine.
 2. Expose submission, progress, cancellation and results through the official
@@ -27,7 +27,7 @@ dashboard, MCP server or benchmark runner ships in this foundation.
   reservations and deterministic scheduling. Keep incoming work, locally
   initiated work, inference, assistance and testing permissions independent.
   Draining should finish current work and decline new assignments.
-- Add validated live reload with last-known-good settings. Extend YAML to
+- Add validated live reload with last-known-good settings. Extend settings to
   global, provider, model, dashboard and scheduling policy. Add CLI exports.
 - Monitor Syncthing per folder. Publish completed, consistent SQLite backups
   atomically under `~/Rally/hub/` from the designated Hub only. Keep multiple

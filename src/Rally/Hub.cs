@@ -115,8 +115,9 @@ internal sealed class Hub( Profile profile ) {
           return ledger.Claim(project, profile.Device)
             ? new("claimed", DeviceId: profile.Device)
             : new("error", "Project already owned by another device.");
-        } catch (Exception ex) when (ex is InvalidDataException or YamlDotNet.Core.YamlException or ArgumentException) {
-          return new("error", "Invalid project ID or project YAML.");
+        } catch (Exception ex) when (ex is InvalidDataException or ArgumentException) {
+          Console.Error.WriteLine($"Invalid project ID or settings. {ex.Message}");
+          return new("error", "Check the project ID and keep one valid settings file per project.");
         }
       default:
         return new("error", "Unknown request.");
