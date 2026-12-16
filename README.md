@@ -7,9 +7,13 @@ across disconnects and restarts. No AI provider or GPU is required.
 
 ### Build
 
-Use the .NET 10 SDK with the ASP.NET Core runtime, Git and DoTask. Rally pins
-the standalone `Weekend.PowerCode` repository under `external/Weekend.PowerCode`.
-The relative submodule URL assumes a sibling repository. The shared .NET development environment
+Use a stable .NET 10 SDK (10.0.300 or later in the 10.0 family) with the
+ASP.NET Core runtime, Git and DoTask. Run the commands from the checkout root
+so [global.json](global.json) selects a compatible SDK even when .NET 11 is
+installed.
+
+Rally pins `Weekend.PowerCode` under `external/Weekend.PowerCode`. The relative
+submodule URL assumes a sibling repository. The shared .NET development environment
 keeps intermediate and publish output outside the checkout under `/tmp/_code`.
 Configure that user-level MSBuild policy before building in a synchronized tree.
 
